@@ -1,0 +1,14 @@
+12-26 21:10:36.206   520   551 I ActivityManager: Start proc 4301:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {org.ayank.restflex.demo.debug/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 21:10:36.556  4301  4301 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-26 21:10:37.171   520   551 I ActivityManager: Start proc 4380:com.google.android.webview:webview_apk/u0a134 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-26 21:10:39.205  4380  4479 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+12-26 21:11:01.285  4538  5042 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@d517bb6
+12-26 21:11:04.551   520  2193 I ActivityManager: Killing 4301:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i0 (adj 0): isolated not needed
+12-26 21:11:10.595   520   551 I ActivityManager: Start proc 5175:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0i1 for  {org.ayank.restflex.demo.debug/org.chromium.content.app.SandboxedProcessService0:1}
+12-26 21:11:10.720  5175  5175 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1
+12-26 21:11:16.821   520  2191 W ActivityManager: Exception when unbinding service org.ayank.restflex.demo.debug/org.chromium.content.app.SandboxedProcessService0:1
+12-26 21:11:16.822   520  2191 I ActivityManager: Killing 5175:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0a192i1 (adj 905): isolated not needed
+12-26 21:11:20.980   520   551 I ActivityManager: Start proc 5357:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0i2 for  {org.ayank.restflex.demo.debug/org.chromium.content.app.SandboxedProcessService0:2}
+12-26 21:11:21.052  5357  5357 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2
+12-26 21:11:27.521   520  2120 I ActivityManager: Killing 5357:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0a192i2 (adj 0): isolated not needed
+3928
