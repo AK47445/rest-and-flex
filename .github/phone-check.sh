@@ -9,4 +9,6 @@ adb shell input swipe 500 1800 500 500 400; sleep 2; adb exec-out screencap -p >
 adb shell input swipe 500 500 500 2200 400; sleep 2
 adb shell input tap 800 900; sleep 6; adb exec-out screencap -p > shots/3-stress.png
 adb shell input keyevent 4; sleep 4; adb exec-out screencap -p > shots/4-back.png
+adb shell input tap 500 2250; sleep 5; adb exec-out screencap -p > shots/5-sleep.png
+adb shell input tap 160 2250; sleep 4; adb shell input tap 850 230; sleep 5; adb exec-out screencap -p > shots/6-settings.png
 adb logcat -d | grep -E 'AndroidRuntime|chromium|FATAL' | tail -40 > shots/log.txt; adb shell pidof $P >> shots/log.txt
