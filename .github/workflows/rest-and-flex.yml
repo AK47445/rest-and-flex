@@ -1,14 +1,11 @@
-# Tests and builds the Rest & Flex Android app and puts it on the Releases page.
+# Tests and builds the Rest & Flex apps and puts them on the Releases page.
 name: Rest & Flex app
 
 on:
   push:
     branches: [main]
-    paths: ['android/**', 'restflex/**', '.github/workflows/rest-and-flex.yml']
+    paths: ['android/**', 'restflex/**', 'Strand/**', 'StrandiOS*/**', 'NOOPWatch*/**', 'Packages/**', 'Config/**', 'project.yml', '.github/workflows/rest-and-flex.yml']
   workflow_dispatch:
-
-permissions:
-  contents: write
 
 concurrency:
   group: rest-and-flex
@@ -36,11 +33,55 @@ jobs:
       - name: Build
         working-directory: android
         run: ./gradlew assembleFullRelease -PstagingRelease -PrestFlexBuild=${{ github.run_number }}
-      - name: Publish
-        env:
+      - run: cp android/app/build/outputs/apk/full/release/*.apk Rest-and-Flex.apk
+      - uses: actions/upload-artifact@v4
+        with: {name: android, path: Rest-and-Flex.apk}
+
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: Pack the home screen
+        working-directory: restflex
+        run: python3 build.py app ../StrandiOS/Resources/restflex-home.html
+      - name: Set the version
+        run: |
+          sed -i '' -E 's/(MARKETING_VERSION: )"[^"]+"/\1"1.0.${{ github.run_number }}"/; s/(CURRENT_PROJECT_VERSION: )"[^"]+"/\1"${{ github.run_number }}"/' project.yml
+          brew install xcodegen && xcodegen generate
+      - name: Build
+        run: >-
+          xcodebuild -scheme NOOPiOS -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build/dd
+          CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Package
+        run: |
+          APP=$(find build/dd/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' -type d | head -1)
+          test -f "$APP/restflex-home.html"
+          rm -rf "$APP/Watch"
+          Tools/prepare-ios-sideload-app.sh "$APP"
+          mkdir Payload && cp -R "$APP" Payload/ && zip -qr Rest-and-Flex.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: {name: iphone, path: Rest-and-Flex.ipa}
+
+  release:
+    needs: [android, iphone]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with: {merge-multiple: true}
+      - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          V="1.0.${{ github.run_number }}"
-          cp android/app/build/outputs/apk/full/release/*.apk Rest-and-Flex.apk
-          gh release create "v$V" Rest-and-Flex.apk LICENSE NOTICE --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "Rest & Flex $V" \
-            --notes "Android app. Download **Rest-and-Flex.apk** on your phone and open it. Not affiliated with WHOOP. Not a medical device. Built on NOOP by its contributors, under the PolyForm Noncommercial License 1.0.0: https://polyformproject.org/licenses/noncommercial/1.0.0"
+          V="1.0.${{ github.run_number }}"; U="https://github.com/$GITHUB_REPOSITORY"
+          jq -n --arg v "$V" --arg b "${{ github.run_number }}" --arg d "$(date -u +%F)" --arg u "$U" --argjson s "$(stat -c %s Rest-and-Flex.ipa)" '{
+            name:"Rest & Flex", identifier:"org.ayank.restflex.source", website:$u,
+            apps:[{name:"Rest & Flex", bundleIdentifier:"org.ayank.restflex.noop", developerName:"AK47445",
+              localizedDescription:"A personal app for WHOOP straps, built on NOOP. Not affiliated with WHOOP. Not a medical device.",
+              iconURL:"https://raw.githubusercontent.com/AK47445/rest-and-flex/main/restflex/web/icon-512.png", tintColor:"FF8A3D",
+              versions:[{version:$v, buildVersion:$b, date:$d, localizedDescription:"The newest build.", size:$s, minOSVersion:"17.0",
+                downloadURL:($u+"/releases/download/v"+$v+"/Rest-and-Flex.ipa")}]}]}' > altstore.json
+          gh release create "v$V" Rest-and-Flex.apk Rest-and-Flex.ipa altstore.json LICENSE NOTICE --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "Rest & Flex $V" \
+            --notes "**iPhone:** Rest-and-Flex.ipa, installed with Sideloadly, AltStore or SideStore. **Android:** open Rest-and-Flex.apk on your phone. Not affiliated with WHOOP. Not a medical device. Built on NOOP by its contributors, under the PolyForm Noncommercial License 1.0.0: https://polyformproject.org/licenses/noncommercial/1.0.0"

@@ -65,13 +65,24 @@ struct RootTabView: View {
     @AppStorage(MoreSectionPrefs.storageKey) private var expandedMoreSectionsCSV = MoreSectionPrefs.defaultCSV
     private var expandedMoreSections: Set<String> { MoreSectionPrefs.decode(expandedMoreSectionsCSV) }
 
-    /// V8 liquid redesign is the default Today; the Settings toggle lets a user fall back to the classic
-    /// Today if they prefer it (keyed identically to the SettingsView toggle). Default ON.
-    @AppStorage("noop.liquidTodayEnabled") private var liquidTodayEnabled = true
-
-    /// The Today tab root, honouring the liquid/classic preference.
+    /// The Today tab root: the Rest & Flex home.
     @ViewBuilder private var todayTabRoot: some View {
-        if liquidTodayEnabled { LiquidTodayView() } else { TodayView() }
+        RestFlexView(onOpen: openFromHome)
+    }
+
+    /// The screens the Rest & Flex home can open. NOOP's own Today is kept whole, one tap away, as the dashboard.
+    private func openFromHome(_ name: String) {
+        switch name {
+        case "live": withAnimation(Self.sheetEase) { quickAction = .live }
+        case "stress": tabPaths[0].append(TabRoute.stress)
+        case "workouts": tabPaths[0].append(TabRoute.workouts)
+        case "devices": showDevices = true
+        case "dashboard": tabPaths[0].append(TabRoute.dashboard)
+        case "settings":
+            tabPaths[4] = NavigationPath([MoreDestination.settings])
+            selectedTab = 4
+        default: break
+        }
     }
 
     /// Native tab selection binding. SwiftUI sends taps on the already-selected item through the

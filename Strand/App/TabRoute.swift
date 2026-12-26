@@ -35,6 +35,8 @@ enum TabRoute: Hashable {
     case health
     case hydration
     case coupled
+    /// NOOP's own Today screen, opened from the Rest & Flex home on iPhone.
+    case dashboard
 }
 
 extension View {
@@ -71,6 +73,7 @@ extension View {
             case .health: HealthView()
             case .hydration: HydrationView()
             case .coupled: CoupledView()
+            case .dashboard: LiquidTodayView()
             }
         }
     }
