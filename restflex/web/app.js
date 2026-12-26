@@ -34,7 +34,7 @@
     out += !c.all ? t('off', '–', 'Not yet', 'Needs a week of nights') : c.ok === c.all ? t('g', '✓', 'Looks usual', c.ok + ' of ' + c.all + ' readings') : t('y', '!', c.off.length === 1 ? c.off[0] : 'Not your usual', c.ok + ' of ' + c.all + ' usual');
     if (S.native) {
       var v = S.live.stress, has = typeof v === 'number';
-      return out + '<button class="tile" data-go="stress"><h3>Stress</h3>' + (has ? t(v >= 2 ? 'y' : v >= 1 ? 'b' : 'g', v.toFixed(1), v >= 2 ? 'High' : v >= 1 ? 'Medium' : 'Low', 'at ' + esc(S.live.stressAt || '')) : t('off', '–', 'Not yet', 'Needs some time on your wrist')) + '</div>';
+      return out + '<button class="tile" data-go="stress"><h3>Stress</h3>' + (has ? t(v >= 2 ? 'y' : v >= 1 ? 'b' : 'g', v.toFixed(1), v >= 2 ? 'High' : v >= 1 ? 'Medium' : 'Low', 'at ' + esc(S.live.stressAt || '')) : t('off', '›', 'Tap to see', 'No hourly reading yet')) + '</div>';
     }
     out += '<button class="tile" data-a="' + (st.crew ? 'tocrew' : 'join') + '"><h3>Crew</h3>';
     out += !st.crew ? t('off', '+', 'No crew yet', 'Join with a code') : row.v === null ? t('off', '–', 'No points yet', st.crew.name) : t(row.place === 1 ? 'g' : 'b', row.place === 1 ? '👑' : row.place, row.place === 1 ? 'In the lead' : nth(row.place) + ' place', M.pts.show(row.v) + ' points this week');
