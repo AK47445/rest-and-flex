@@ -1,0 +1,29 @@
+# Runs the app on an emulated phone with made-up data and keeps screenshots. Push to the phone-check branch to use it.
+name: Phone check
+on:
+  push:
+    branches: [phone-check]
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v5
+      - run: cd android && ./gradlew assembleDemoDebug
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: bash .github/phone-check.sh
+      - if: always()
+        run: |
+          git config user.name AK47445; git config user.email 108087540+AK47445@users.noreply.github.com
+          git checkout --orphan phone-shots && git rm -rfq --cached . && git add -f shots && git commit -qm shots && git push -f origin phone-shots
+    permissions: {contents: write}
