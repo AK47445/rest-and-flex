@@ -1,0 +1,37 @@
+# Runs the app on a simulated iPhone with made-up data and keeps screenshots. Push to the iphone-check branch to use it.
+name: iPhone check
+on:
+  push:
+    branches: [iphone-check]
+jobs:
+  phone:
+    runs-on: macos-26
+    timeout-minutes: 45
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v5
+      - run: brew install xcodegen && xcodegen generate
+      - run: >-
+          set -o pipefail; xcodebuild -scheme NOOPiOS -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dd ARCHS=arm64
+          CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee build.log | grep -E 'error:|warning: .*RestFlex|BUILD' || (tail -40 build.log; exit 1)
+      - run: |
+          mkdir shots; APP=$(find build/dd/Build/Products/Debug-iphonesimulator -maxdepth 1 -name '*.app' | head -1); rm -rf "$APP/Watch"
+          B=org.ayank.restflex.noop
+          D=$(xcrun simctl list devices available -j | jq -r '[.devices[][]|select(.name|test("^iPhone 1[67]( Pro)?$"))][0].udid')
+          xcrun simctl boot $D; xcrun simctl bootstatus $D; xcrun simctl install $D "$APP"
+          shot() { N=$1; shift; xcrun simctl terminate $D $B 2>/dev/null || true; xcrun simctl launch $D $B "$@"; sleep 22; xcrun simctl io $D screenshot shots/$N.png; }
+          shot 0-first
+          xcrun simctl uninstall $D $B; xcrun simctl install $D "$APP"
+          shot 1-seed --demo-seed
+          shot 2-home --demo-seed
+          shot 3-night --demo-seed --rf-tap '.tile[data-a=night]'
+          shot 4-stress --demo-seed --rf-tap '[data-go=stress]'
+          shot 5-settings --demo-seed --rf-tap '[data-go=settings]'
+          shot 6-devices --demo-seed --rf-tap '.line[data-go=devices]'
+          shot 7-dashboard --demo-seed --rf-tap '.line[data-go=dashboard]:last-of-type'
+          shot 8-live --demo-seed --rf-tap '[data-go=live]'
+      - if: always()
+        run: |
+          git config user.name AK47445; git config user.email 108087540+AK47445@users.noreply.github.com
+          mkdir -p shots; grep -E 'error:' build.log > shots/log.txt || true
+          git checkout --orphan iphone-shots && git rm -rfq --cached . && git add -f shots && git commit -qm shots && git push -f origin iphone-shots
