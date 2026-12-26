@@ -140,6 +140,9 @@ internal enum class Destination(
     // Today dashboard "Coupled view" card tap-through, so it is deliberately NOT in any [DrawerGroup].
     CoupledView("coupled_view", R.string.nav_coupled_view, Icons.Filled.Hexagon),
 
+    // NOOP's original Today screen, opened from the Rest & Flex home. Not in any [DrawerGroup].
+    Dashboard("dashboard", R.string.nav_today, Icons.Outlined.GridView),
+
     // Group: Live
     Live("live", R.string.nav_live, Icons.Filled.FavoriteBorder),
     Intervals("intervals", R.string.nav_intervals, Icons.Filled.Timeline),
@@ -626,7 +629,20 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                 popExitTransition = { fadeOut(navFadeSpec) },
             ) {
                 // --- Live, working screens (existing waves) ---
+                // Rest & Flex: the app's home. NOOP's own Today is kept whole, one tap away, as Dashboard.
                 composable(Destination.Today.route) {
+                    RestFlexScreen(viewModel) { name ->
+                        when (name) {
+                            "live" -> nav.navigate(Destination.Live.route)
+                            "stress" -> nav.navigate(Destination.Stress.route)
+                            "workouts" -> nav.navigate(Destination.Workouts.route)
+                            "devices" -> nav.navigate(Destination.Devices.route)
+                            "settings" -> nav.navigate(Destination.Settings.route)
+                            "dashboard" -> nav.navigate(Destination.Dashboard.route)
+                        }
+                    }
+                }
+                composable(Destination.Dashboard.route) {
                     TodayScreen(
                         viewModel = viewModel,
                         // The quick-action "+" lives in the Today header's top-right now (off the

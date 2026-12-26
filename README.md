@@ -1,3 +1,19 @@
+# Rest & Flex
+
+A personal app for a few friends with WHOOP straps: three rings, last night's readings, stress, badges, and soon a crew to compete with.
+It is a fork of [NOOP](https://github.com/ryanbr/noop), which does the hard part: talking to the strap and scoring sleep, recovery and strain
+on the phone. All credit for that goes to NOOP's contributors.
+
+- **Get the Android app:** the newest `Rest-and-Flex.apk` on the [Releases page](../../releases/latest).
+- **The home screen** is in [`restflex/`](restflex), shown by `android/app/src/main/java/com/noop/ui/RestFlexScreen.kt`. NOOP's own Today screen is
+  still there, under "All my numbers".
+- Not affiliated with WHOOP, and not a medical device. Noncommercial use only: see [LICENSE](LICENSE).
+- Please report problems with this fork here, not to NOOP.
+
+Everything below is NOOP's own README.
+
+---
+
 <p align="center">
   <img src="docs/assets/logo-v3.png" alt="NOOP" width="72">
 </p>

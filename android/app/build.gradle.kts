@@ -23,11 +23,16 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.noop.whoop"
+        applicationId = "org.ayank.restflex"
         minSdk = 26
         targetSdk = 34
         versionCode = 558
         versionName = "12.1.0"
+        // Rest & Flex numbers its own builds: the workflow passes -PrestFlexBuild=N, giving 1.0.N. Without it, NOOP's version stands.
+        (project.findProperty("restFlexBuild") as String?)?.toIntOrNull()?.let {
+            versionCode = 1000 + it
+            versionName = "1.0.$it"
+        }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

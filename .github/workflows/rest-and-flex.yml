@@ -1,0 +1,46 @@
+# Tests and builds the Rest & Flex Android app and puts it on the Releases page.
+name: Rest & Flex app
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', 'restflex/**', '.github/workflows/rest-and-flex.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rest-and-flex
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/wrapper-validation@v5
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Pack the home screen
+        working-directory: restflex
+        run: |
+          node --test tests/*.test.js
+          python3 build.py app ../android/app/src/main/assets/restflex/index.html
+      - name: Test
+        working-directory: android
+        run: ./gradlew testFullDebugUnitTest
+      - name: Build
+        working-directory: android
+        run: ./gradlew assembleFullRelease -PstagingRelease -PrestFlexBuild=${{ github.run_number }}
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="1.0.${{ github.run_number }}"
+          cp android/app/build/outputs/apk/full/release/*.apk Rest-and-Flex.apk
+          gh release create "v$V" Rest-and-Flex.apk LICENSE NOTICE --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "Rest & Flex $V" \
+            --notes "Android app. Download **Rest-and-Flex.apk** on your phone and open it. Not affiliated with WHOOP. Not a medical device. Built on NOOP by its contributors, under the PolyForm Noncommercial License 1.0.0: https://polyformproject.org/licenses/noncommercial/1.0.0"
