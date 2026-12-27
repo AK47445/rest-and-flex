@@ -38,10 +38,12 @@ jobs:
         with: {name: android, path: Rest-and-Flex.apk}
 
   iphone:
-    runs-on: macos-26
-    timeout-minutes: 45
+    # The newer Mac machines are often full. This one has the same Xcode, just slower.
+    runs-on: macos-15-intel
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
       - name: Pack the home screen
         working-directory: restflex
         run: python3 build.py app ../StrandiOS/Resources/restflex-home.html
