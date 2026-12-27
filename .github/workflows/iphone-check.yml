@@ -5,9 +5,9 @@ on:
     branches: [iphone-check]
 jobs:
   phone:
-    strategy: {fail-fast: false, matrix: {os: [macos-26, macos-15, macos-15-intel]}}
+    strategy: {fail-fast: false, matrix: {os: [macos-15-intel]}}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 90
     permissions: {contents: write}
     steps:
       - uses: actions/checkout@v5
@@ -22,16 +22,12 @@ jobs:
           D=$(xcrun simctl list devices available -j | jq -r '[.devices[][]|select(.name|test("^iPhone 1[67]( Pro)?$"))][0].udid')
           xcrun simctl boot $D; xcrun simctl bootstatus $D; xcrun simctl install $D "$APP"
           shot() { N=$1; shift; xcrun simctl terminate $D $B 2>/dev/null || true; xcrun simctl launch $D $B "$@"; sleep 22; xcrun simctl io $D screenshot shots/$N.png; }
-          shot 0-first
-          xcrun simctl uninstall $D $B; xcrun simctl install $D "$APP"
           shot 1-seed --demo-seed
-          shot 2-home --demo-seed
-          shot 3-night --demo-seed --rf-tap '.tile[data-a=night]'
-          shot 4-stress --demo-seed --rf-tap '[data-go=stress]'
-          shot 5-settings --demo-seed --rf-tap '[data-go=settings]'
-          shot 6-devices --demo-seed --rf-tap '.line[data-go=devices]'
-          shot 7-dashboard --demo-seed --rf-tap '.line[data-go=dashboard]:last-of-type'
-          shot 8-live --demo-seed --rf-tap '[data-go=live]'
+          sleep 60
+          shot 2-settings --demo-seed --rf-tap '[data-go=settings]'
+          for n in a b c; do sleep 15; xcrun simctl io $D screenshot shots/2-settings-$n.png; done
+          shot 3-home --demo-seed
+          sleep 20; xcrun simctl io $D screenshot shots/3-home-b.png
       - if: always()
         run: |
           git config user.name AK47445; git config user.email 108087540+AK47445@users.noreply.github.com
